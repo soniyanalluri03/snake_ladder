@@ -15,7 +15,7 @@ describe('calculateNewPosition', () => {
 
   it('should prevent movement beyond square 100', () => {
     expect(calculateNewPosition(98, 3)).toBe(98)
-  })
+  })  
 })
 
 describe('checkSnakeOrLadder', () => {

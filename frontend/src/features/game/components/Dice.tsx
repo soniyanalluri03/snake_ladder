@@ -1,4 +1,6 @@
 
+import { useEffect, useRef } from 'react'
+
 interface DiceProps {
   title?: string
   onRoll: (value: number) => void
@@ -21,8 +23,33 @@ function Dice({
   disabled = false,
   diceValue,
 }: DiceProps) {
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  // Load the MP3 sound once when the component mounts.
+  useEffect(() => {
+    const audio = new Audio('/sounds/dice-roll.mp3')
+    audio.preload = 'auto'
+    audio.volume = 0.6
+
+    audioRef.current = audio
+
+    return () => {
+      audio.pause()
+      audioRef.current = null
+    }
+  }, [])
+
   const rollDice = () => {
     if (disabled) return
+
+    // Play the MP3 sound.
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0
+
+      void audioRef.current.play().catch((error: unknown) => {
+        console.error('Dice sound playback failed:', error)
+      })
+    }
 
     const randomValue = Math.floor(Math.random() * 6) + 1
     onRoll(randomValue)
@@ -67,7 +94,7 @@ function Dice({
       </p>
 
       <p className="text-xs text-slate-400">
-        Click the dice to roll
+        {disabled ? 'Dice is rolling...' : 'Click the dice to roll'}
       </p>
     </div>
   )
