@@ -83,14 +83,24 @@ function HomePage() {
       value,
     )
 
-    // Normal dice movement.
-    setPlayers((currentPlayers) =>
-      currentPlayers.map((player) =>
-        player.id === currentPlayer.id
-          ? { ...player, position: landingPosition }
-          : player,
-      ),
-    )
+// Move the player one square at a time without smooth animation.
+setSnakeAnimatingPlayerId(null)
+
+for (
+  let step = currentPlayer.position + 1;
+  step <= landingPosition;
+  step++
+) {
+  setPlayers((currentPlayers) =>
+    currentPlayers.map((player) =>
+      player.id === currentPlayer.id
+        ? { ...player, position: step }
+        : player,
+    ),
+  )
+
+  await wait(400)
+}
 
     // Brief pause before checking the board effect.
     await wait(300)
