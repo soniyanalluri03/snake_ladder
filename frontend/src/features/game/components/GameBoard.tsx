@@ -1,4 +1,3 @@
-
 import boardImage from '../../../assets/game/board/snake-ladder-board.png'
 
 interface Player {
