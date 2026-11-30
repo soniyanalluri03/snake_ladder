@@ -38,6 +38,14 @@ function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds))
 }
 
+function playGameSound(soundPath: string) {
+  const audio = new Audio(soundPath)
+
+  audio.play().catch((error) => {
+    console.error('Unable to play sound:', error)
+  })
+}
+
 function HomePage() {
   const [playerCount, setPlayerCount] = useState<number>(2)
   const [players, setPlayers] = useState<Player[]>([])
@@ -83,24 +91,26 @@ function HomePage() {
       value,
     )
 
-// Move the player one square at a time without smooth animation.
-setSnakeAnimatingPlayerId(null)
+    // Move the player one square at a time without smooth animation.
+    setSnakeAnimatingPlayerId(null)
 
-for (
-  let step = currentPlayer.position + 1;
-  step <= landingPosition;
-  step++
-) {
-  setPlayers((currentPlayers) =>
-    currentPlayers.map((player) =>
-      player.id === currentPlayer.id
-        ? { ...player, position: step }
-        : player,
-    ),
-  )
+    for (
+      let step = currentPlayer.position + 1;
+      step <= landingPosition;
+      step++
+    ) {
+      setPlayers((currentPlayers) =>
+        currentPlayers.map((player) =>
+          player.id === currentPlayer.id
+            ? { ...player, position: step }
+            : player,
+        ),
+      )
 
-  await wait(400)
-}
+      playGameSound('/sounds/move-sound.mp3')
+
+      await wait(400)
+    }
 
     // Brief pause before checking the board effect.
     await wait(300)
@@ -108,6 +118,13 @@ for (
     const finalPosition = checkSnakeOrLadder(landingPosition)
 
     if (finalPosition !== landingPosition) {
+
+      // Play the appropriate sound for the board effect.
+      if (snakeAnimationPaths[landingPosition]) {
+        playGameSound('/sounds/snake-sound.mp3')
+      } else if (ladderAnimationPaths[landingPosition]) {
+        playGameSound('/sounds/ladder-sound.mp3')
+      }
       // Find the animation path for either a snake or a ladder.
       const animationPath =
         snakeAnimationPaths[landingPosition] ??
@@ -117,18 +134,18 @@ for (
         setSnakeAnimatingPlayerId(currentPlayer.id)
 
         // Move the player through each intermediate position.
-      for (const position of animationPath) {
-  setPlayers((currentPlayers) =>
-    currentPlayers.map((player) =>
-      player.id === currentPlayer.id
-        ? { ...player, position }
-        : player,
-    ),
-  )
+        for (const position of animationPath) {
+          setPlayers((currentPlayers) =>
+            currentPlayers.map((player) =>
+              player.id === currentPlayer.id
+                ? { ...player, position }
+                : player,
+            ),
+          )
 
-  // Wait for the token to complete this movement.
-  await wait(420)
-}
+          // Wait for the token to complete this movement.
+          await wait(420)
+        }
 
         // Ensure the player reaches the exact destination.
         const lastPathPosition = animationPath[animationPath.length - 1]
@@ -158,8 +175,12 @@ for (
       }
     }
 
+
     // Check whether the player has won.
     if (finalPosition === 100) {
+      // Play winning sound.
+      playGameSound('/sounds/win-sound.mp3')
+
       setWinner({
         ...currentPlayer,
         position: 100,
@@ -212,11 +233,10 @@ for (
                   key={count}
                   type="button"
                   onClick={() => setPlayerCount(count)}
-                  className={`h-12 w-12 rounded-lg border-2 font-bold transition ${
-                    playerCount === count
-                      ? 'border-orange-500 bg-orange-500 text-white'
-                      : 'border-slate-300 bg-white text-slate-800 hover:border-orange-400'
-                  }`}
+                  className={`h-12 w-12 rounded-lg border-2 font-bold transition ${playerCount === count
+                    ? 'border-orange-500 bg-orange-500 text-white'
+                    : 'border-slate-300 bg-white text-slate-800 hover:border-orange-400'
+                    }`}
                 >
                   {count}
                 </button>
@@ -277,11 +297,10 @@ for (
           {players.map((player, index) => (
             <div
               key={player.id}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
-                activePlayerIndex === index && !winner
-                  ? 'border-orange-500 bg-orange-500/15'
-                  : 'border-slate-700 bg-slate-900'
-              }`}
+              className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${activePlayerIndex === index && !winner
+                ? 'border-orange-500 bg-orange-500/15'
+                : 'border-slate-700 bg-slate-900'
+                }`}
             >
               <span
                 className="h-4 w-4 rounded-full"

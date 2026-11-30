@@ -107,6 +107,7 @@ function GameBoard({
       />
 
       {/* Player tokens */}
+      
       <div className="absolute inset-[2.5%]">
         {playerTokens.map(
           ({ player, square, coordinates, offset, index }) => {
